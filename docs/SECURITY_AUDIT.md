@@ -77,9 +77,9 @@ native libraries bundled from the Ubuntu build environment.
   FluxFTP calls to the affected APIs, but shared TLS libraries remain bundled.
   OpenSSL 3.5.10 and 4.1.1 were published on 2026-12-01. The source Windows
   runtime and adapter now carry these versions and their focused Python TLS
-  probes and packaged startup, credential-vault, and F6 smoke checks pass for
-  the v0.150.0 Windows candidate. The published Windows package remains on
-  3.5.9 and 4.1.0 until the coordinated release is published. Continue validating
+  probes and packaged startup, credential-vault, and F6 smoke checks passed for
+  v0.150.0. Its Windows, Ubuntu, and Debian release workflow passed, and the
+  published Windows package is installed locally. Continue validating
   the Qt Network mitigation/backport in release candidates and mapping bundled
   Linux native libraries to exact versions.
 - The Linux SQLite 3.54.1 source build passed against extracted copies of both

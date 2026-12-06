@@ -24,13 +24,15 @@ remaining companion requirements are combined here as well.
   its hash, and records SQLite provenance; extracted portable and Debian package
   smoke checks passed. FluxFTP 0.147.5 is now superseded by the coordinated
   0.148.0 release for Windows, Ubuntu and Debian; all package checksums were
-  verified. The 0.148.0 Windows package is installed locally, with 0.147.5
-  kept as a rollback copy. The Linux bundles include verified SQLite 3.54.1
-  and omit the unused Qt PDF/VirtualKeyboard copies. The installed Windows build uses local
-  CPython 3.13.18, OpenSSL 4.1.0 by default, and OpenSSL 3.5.9 as fallback.
+  verified. At v0.148.0, the Windows package was installed locally, with
+  0.147.5 kept as a rollback copy. The Linux bundles include verified SQLite
+  3.54.1 and omit the unused Qt PDF/VirtualKeyboard copies. That Windows build
+  used local CPython 3.13.18, OpenSSL 4.1.0 by default, and OpenSSL 3.5.9 as
+  fallback.
   Windows and Linux release builds now use locally extracted,
   checksum-pinned CPython 3.13.18 runtimes without changing system Python or
-  PATH. The Windows runtime is verified with OpenSSL 3.5.9 and SQLite 3.54.1.
+  PATH. The v0.148 Windows runtime was verified with OpenSSL 3.5.9 and SQLite
+  3.54.1.
   The 2026-11-20 review confirmed the 0.148.0 Qt 6.11.3 inventory and proved
   five unused Windows QML/Quick DLLs can be omitted for packaged startup and the
   F6 smoke check. The next release packagers now exclude Qt Network bindings,
@@ -42,9 +44,10 @@ remaining companion requirements are combined here as well.
   Linux runtime artifacts and validate their TLS/startup workflows in release
   candidates before replacing the exclusion. The published 0.148.0 packages
   are unchanged.
-  OpenSSL 3.5.10 and 4.1.1 became available on 2026-12-01. The Windows source
-  runtime and adapter are updated; focused TLS probes and a packaged Windows
-  smoke check pass. Publish the coordinated 0.150.0 release with both runtimes.
+  OpenSSL 3.5.10 and 4.1.1 became available on 2026-12-01. Both Windows runtime
+  branches were updated and published in v0.150.0; CI passed for Windows,
+  Ubuntu, and Debian, and v0.150.0 is installed locally with v0.149.0 retained
+  as rollback. Complete per-file Linux native-library version/provenance mapping.
   Complete per-file Linux native-library version/provenance mapping. See
   `docs/SECURITY_AUDIT.md`.
 

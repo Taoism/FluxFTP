@@ -38,7 +38,23 @@ checksums. The maintained Windows builder requires separately validated OpenSSL
 then attach its ZIP and `SHA256SUMS.txt` to the draft release before publishing.
 The release workflow verifies the attached Windows checksum and package tests.
 
-## Latest coordinated release: v0.149.0
+## Latest coordinated release: v0.150.0
+
+The v0.150.0 release contains the Windows x64 ZIP, Ubuntu 24.04-built portable
+archive, and Debian 13 amd64 installer. GitHub Actions release run
+`47623599703` passed its Windows, Ubuntu, Debian, and asset-publishing jobs.
+The published asset digests agree with their checksum records; the local
+Windows ZIP matches the published SHA-256. FluxFTP 0.150.0 is installed at
+`D:\Program Files\FluxFTP`, with the previous 0.149.0 installation preserved
+at `D:\Program Files\FluxFTP-backup-0.149.0`.
+
+| Published artifact | SHA-256 |
+|---|---|
+| `FluxFTP-0.150.0-windows-x64.zip` | `50b0b1a5dc9f2ba03d49632eaae10862edd3096edcf0d99dbb4d7ea620075fae` |
+| `FluxFTP-0.150.0-linux-x86_64-ubuntu24.04.tar.gz` | `7316505fed5bacfc2bb82e525d71028cc89c6fa1865c0f0c19ff41c280d4216e` |
+| `fluxftp_0.150.0-1_amd64.deb` | `2a0fcbcea032cecdd14f4d01ef64b40e1b36c689db0eb32640bc41af7caf7ebb` |
+
+## Historical coordinated release: v0.149.0
 
 The v0.149.0 release contains the Windows x64 ZIP, Ubuntu 24.04-built portable
 archive and Debian 13 amd64 installer. Validation run `44991042059` and
