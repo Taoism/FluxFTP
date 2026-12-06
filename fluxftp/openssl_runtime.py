@@ -21,9 +21,14 @@ try:
 except ImportError:  # Source tooling on Python <= 3.11.
     from _sha256 import sha256
 
-DLLS = ('libcrypto-3.dll', 'libssl-3.dll')
+DLLS = ('libcrypto-3-x64.dll', 'libssl-3-x64.dll')
+SOURCE_DLLS = {
+    'libcrypto-3-x64.dll': 'libcrypto-3.dll',
+    'libssl-3-x64.dll': 'libssl-3.dll',
+}
 DLLS4 = ('libcrypto-4-x64.dll', 'libssl-4-x64.dll')
-BASE_VERSION = (3, 5, 9)
+BASE_VERSION = (3, 5, 10)
+OPENSSL4_MIN_VERSION = (4, 1, 1)
 OPENSSL3_LINE = (3, 5)
 DEFAULT_MAJOR = 4
 _handles = []
@@ -127,7 +132,7 @@ def validate_pair(directory):
     major = release[0]
     if major == 3 and release[:2] != OPENSSL3_LINE:
         raise ValueError('Only the supported OpenSSL 3.5 LTS line is accepted')
-    if release < (BASE_VERSION if major == 3 else (4, 1, 0)):
+    if release < (BASE_VERSION if major == 3 else OPENSSL4_MIN_VERSION):
         raise ValueError('Runtime downgrade refused')
     if not re.fullmatch('[0-9a-f]{40}', manifest['commit']):
         raise ValueError('Invalid source commit')

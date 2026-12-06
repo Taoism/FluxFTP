@@ -1669,3 +1669,16 @@ installation preserved at `D:\Program Files\FluxFTP-backup-0.148.0`.
 | `FluxFTP-0.149.0-windows-x64.zip` | `516c678aa4d41e0a7714facb99b701083ed702fba9eb27cf790657a913f9ff57` |
 | `FluxFTP-0.149.0-linux-x86_64-ubuntu24.04.tar.gz` | `31a7d735a3cef763504ba972be25cd4a994933e44b7f2cf02e76a3aec1a9f65a` |
 | `fluxftp_0.149.0-1_amd64.deb` | `92716116fdefd0c0381f4676357e6f91501bbf1fa2d9b20955acb70d12e7dfea` |
+
+## Focused follow-up batch — 2026-12-05
+
+- OpenSSL and toolbar icon tests passed: 35 passed, 2 skipped. The source-built OpenSSL 3.5.10 pair passed `validate_pair` and the bundled CPython TLS probe; the official OpenSSL 4.1.1 MSI staged, verified, and passed the bundled CPython probe. The OpenSSL 3.5.10 source pair was built with MSVC `VC-WIN64A no-asm` because the CPython-binary-deps DLL dependency names do not match this Python runtime's `-x64` import names.
+- Display and toolbar visibility tests passed: 11 passed. Packaged Windows `--smoke-test` passed for the rebuilt test package; runtime manifest reports OpenSSL 4.1.1 default and 3.5.10 fallback. The first smoke attempt could not create a temporary directory under the sandboxed user Temp; rerunning with `TEMP`/`TMP` in the FluxFTP build workspace passed.
+- Updated source runtime and adapter assets have backups under `build/runtime-backup-before-openssl-20261206`. This is a test build only; the published `D:\Program Files\FluxFTP` install and public v0.149.0 artifacts were not changed.
+- SonarQube quality gate passed: 0 new issues, 0 open issues, 0 hotspots. The C/C++ analyzers reported 20 cppcheck issues and 8 clang-tidy issues; clang-tidy had 1,120 compile errors and MSVC analysis had 84 files fail to compile, so those analyzer results are incomplete and the existing findings need triage separately.
+
+## v0.150.0 release candidate preflight — 2026-12-05
+
+- The exact Windows release-focused batch from `.github/workflows/public-release.yml` passed: 78 passed, 2 skipped, 2 dependency deprecation warnings.
+- The affected OpenSSL/icon/display/toolbar batches passed: 35 passed, 2 skipped; then 11 passed. The source-built 3.5.10 pair and official 4.1.1 adapter passed the bundled-Python TLS probes.
+- The maintained Windows v0.150.0 package reports OpenSSL 4.1.1 default and 3.5.10 fallback. `--smoke-test`, `--credential-vault-smoke-test`, and `--f6-smoke-test` returned exit code 0. The F6 smoke emitted a Python temp cleanup warning because `trade.DB` was still open as the temporary test directory was being removed; this did not affect its exit status. Release archive/checksum and cross-platform GitHub checks remain pending.

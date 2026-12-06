@@ -79,9 +79,9 @@ def test_release_filter_and_checksums(monkeypatch):
     def release(value, **extra):
         return dict(tag_name='publish/' + value + '-1', assets=[dict(
             name=f'OpenSSL-x64-VS-{value}.msi', browser_download_url='url', digest='sha256:' + 'a' * 64)], **extra)
-    data = [release('4.1.0'), release('4.2.0', prerelease=True), release('4.0.3'), release('3.6.5')]
+    data = [release('4.1.0'), release('4.1.1'), release('4.2.0', prerelease=True), release('4.0.3'), release('3.6.5')]
     monkeypatch.setattr(updates4, 'fetch', lambda url, output, limit: output.write(json.dumps(data).encode()))
-    assert updates4.newest_release()[0] == '4.1.0'
+    assert updates4.newest_release()[0] == '4.1.1'
 
 
 def test_package_checksum_failure_preserves_selection(tmp_path, monkeypatch):
@@ -93,7 +93,7 @@ def test_package_checksum_failure_preserves_selection(tmp_path, monkeypatch):
 
 
 def test_real_official_package_extract_probe_and_select(tmp_path, monkeypatch):
-    package = Path(__file__).parents[1] / 'build-tools/ssl4/openssl-4.1.0.msi'
+    package = Path(__file__).parents[1] / 'build-tools/ssl4/openssl-4.1.1.msi'
     if sys.platform != 'win32' or not package.exists():
         pytest.skip('Official Windows package not cached')
     adapter = runtime.read_json(runtime.adapter_directory() / 'adapter.json')
@@ -101,7 +101,7 @@ def test_real_official_package_extract_probe_and_select(tmp_path, monkeypatch):
         pytest.skip('Official adapter package targets another Python version')
     monkeypatch.setattr(updates4, 'fetch', lambda url, output, limit: output.write(package.read_bytes()))
     digest = runtime.sha256(package.read_bytes()).hexdigest()
-    result = updates4.stage(tmp_path, '4.1.0', 'https://github.com/openssl/installer/releases/download/publish/4.1.0-1/OpenSSL-x64-VS-4.1.0.msi', digest)
+    result = updates4.stage(tmp_path, '4.1.1', 'https://github.com/openssl/installer/releases/download/publish/4.1.1-2/OpenSSL-x64-VS-4.1.1.msi', digest)
     assert runtime.selected_directory(tmp_path, 4) == result
     assert runtime.branch(tmp_path) == 4  # Updates must never switch the chosen major.
     runtime.choose_branch(tmp_path, 4)
@@ -116,14 +116,14 @@ def test_ssl_options_page_and_switch_persistence(tmp_path, monkeypatch):
     assert ('SSL', []) in PreferencesDialog.TREE
     application = QApplication.instance() or QApplication([])
     monkeypatch.setattr(runtime, 'root', lambda: tmp_path)
-    monkeypatch.setattr(runtime, 'validate_pair', lambda directory: {'version': '4.1.0'})
+    monkeypatch.setattr(runtime, 'validate_pair', lambda directory: {'version': '4.1.1'})
     window = SimpleNamespace(preferences=QSettings(str(tmp_path / 'prefs.ini'), QSettings.IniFormat),
                              runtime_updater=SimpleNamespace(start=lambda **kwargs: None))
     widget = QWidget()
     add_controls(QFormLayout(widget), window)
     widget.findChild(QRadioButton, 'ssl_branch_4').click()
     assert runtime.branch(tmp_path) == 4
-    assert '4.1.0' in widget.findChild(QLabel, 'ssl_pending_version').text()
+    assert '4.1.1' in widget.findChild(QLabel, 'ssl_pending_version').text()
     import ssl
     assert ssl.OPENSSL_VERSION in widget.findChild(QLabel, 'ssl_active_version').text()
     widget.findChild(QRadioButton, 'ssl_branch_3').click()

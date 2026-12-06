@@ -20,19 +20,20 @@ def fake_dll():
     return bytes(data)
 
 
-def make_pair(location, release='3.5.9', real=False):
-    directory = location / (release + '-' + COMMIT)
+def make_pair(location, release='3.5.10', real=False, real_dir=None, commit=COMMIT):
+    directory = location / (release + '-' + commit)
     directory.mkdir(parents=True)
     hashes = {}
     for name in runtime.DLLS:
         if real:
-            source = Path(__file__).parents[1] / 'runtime/python-3.13.15/DLLs' / name
+            source_dir = real_dir or Path(__file__).parents[1] / 'runtime/python-3.13.15/DLLs'
+            source = source_dir / runtime.SOURCE_DLLS[name]
             shutil.copyfile(source, directory / name)
         else:
             (directory / name).write_bytes(fake_dll())
         hashes[name] = runtime.sha256((directory / name).read_bytes()).hexdigest()
     runtime.write_json(directory / 'manifest.json', {
-        'version': release, 'commit': COMMIT, 'sha256': hashes})
+        'version': release, 'commit': commit, 'sha256': hashes})
     return directory
 
 
@@ -68,7 +69,7 @@ def test_download_source_allowlist(url):
 def mock_download(monkeypatch, corrupt=False):
     data = fake_dll()
     blob = updates.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
-    tree = {'tree': [{'path': 'amd64/' + name, 'type': 'blob', 'mode': '100644',
+    tree = {'tree': [{'path': 'amd64/' + runtime.SOURCE_DLLS[name], 'type': 'blob', 'mode': '100644',
                      'sha': blob, 'size': len(data)} for name in runtime.DLLS]}
     monkeypatch.setattr(updates, 'api', lambda _: tree)
     monkeypatch.setattr(updates, 'fetch', lambda *args: data + b'bad' if corrupt else data)
@@ -79,7 +80,7 @@ def test_corrupt_download_does_not_change_selection(tmp_path, monkeypatch):
     mock_download(monkeypatch, corrupt=True)
     runtime.write_json(tmp_path / 'selected.json', {'directory': 'previous'})
     with pytest.raises(ValueError, match='blob verification'):
-        updates.stage(tmp_path, '3.5.9', COMMIT)
+        updates.stage(tmp_path, '3.5.10', COMMIT)
     assert runtime.read_json(tmp_path / 'selected.json')['directory'] == 'previous'
     assert not list(tmp_path.glob('download-*'))
 
@@ -91,14 +92,14 @@ def test_successful_pair_is_published_only_after_probe(tmp_path, monkeypatch):
         assert not (tmp_path / 'selected.json').exists()
         checked.append(runtime.validate_pair(directory))
     monkeypatch.setattr(updates, 'probe', probe)
-    result = updates.stage(tmp_path, '3.5.9', COMMIT)
+    result = updates.stage(tmp_path, '3.5.10', COMMIT)
     assert checked[0]['commit'] == COMMIT
     assert runtime.selected_directory(tmp_path) == result
 
 
 def test_probe_failure_preserves_previous_runtime(tmp_path, monkeypatch):
     mock_download(monkeypatch)
-    previous = make_pair(tmp_path, '3.5.9')
+    previous = make_pair(tmp_path, '3.5.10', commit='a' * 40)
     runtime.write_json(tmp_path / 'selected.json', {'directory': previous.name})
     def fail(_):
         raise RuntimeError('probe failed')
@@ -134,11 +135,11 @@ def test_end_of_life_36_line_is_rejected(tmp_path):
 
 def test_daily_checks_and_no_downgrade(tmp_path, monkeypatch):
     calls = []
-    monkeypatch.setattr(updates, 'newest_release', lambda: calls.append(True) or ('3.5.9', COMMIT))
-    assert 'up to date' in updates.check(tmp_path, current=(3, 5, 9))
+    monkeypatch.setattr(updates, 'newest_release', lambda: calls.append(True) or ('3.5.10', COMMIT))
+    assert 'up to date' in updates.check(tmp_path, current=(3, 5, 10))
     assert updates.check(tmp_path) is None
     assert len(calls) == 1
-    updates.check(tmp_path, current=(3, 5, 9), force=True)
+    updates.check(tmp_path, current=(3, 5, 10), force=True)
     assert len(calls) == 2
     assert not (tmp_path / 'selected.json').exists()
 
@@ -146,7 +147,7 @@ def test_daily_checks_and_no_downgrade(tmp_path, monkeypatch):
 def test_pending_update_is_not_downgraded(tmp_path, monkeypatch):
     directory = make_pair(tmp_path, '3.5.10')
     runtime.write_json(tmp_path / 'selected.json', {'directory': directory.name})
-    monkeypatch.setattr(updates, 'newest_release', lambda: ('3.5.9', COMMIT))
+    monkeypatch.setattr(updates, 'newest_release', lambda: ('3.5.10', COMMIT))
     assert 'next launch' in updates.check(tmp_path, current=(3, 5, 8))
     assert runtime.selected_directory(tmp_path) == directory
 
@@ -155,7 +156,7 @@ def test_rejected_runtime_cannot_be_reactivated(tmp_path, monkeypatch):
     directory = make_pair(tmp_path)
     runtime.write_json(directory / 'rejected.json', {'reason': 'startup failure'})
     with pytest.raises(ValueError, match='previously failed'):
-        updates.stage(tmp_path, '3.5.9', COMMIT)
+        updates.stage(tmp_path, '3.5.10', COMMIT)
 
 
 def prepare_bootstrap(tmp_path, monkeypatch):
@@ -195,14 +196,14 @@ def test_real_windows_pair_loads_and_negotiates_verified_tls(tmp_path):
         pytest.skip('Windows runtime')
     if sys.version_info[:2] != (3, 13):
         pytest.skip('Cached OpenSSL runtime targets Python 3.13')
-    cached_runtime = Path(__file__).parents[1] / 'build/python313/DLLs'
+    cached_runtime = Path(__file__).parents[1] / 'runtime/windows-python-3.13.18-20261110/DLLs'
     if not all((cached_runtime / name).is_file() for name in runtime.DLLS):
         pytest.skip('Cached OpenSSL runtime DLLs are unavailable')
-    directory = make_pair(tmp_path, '3.5.9', real=True)
+    directory = make_pair(tmp_path, '3.5.10', real=True, real_dir=cached_runtime)
     runtime.probe(directory)
     # A claimed version that does not match the actual DLLs must be rejected.
     manifest = runtime.read_json(directory / 'manifest.json')
-    manifest['version'] = '3.5.10'
+    manifest['version'] = '3.5.9'
     runtime.write_json(directory / 'manifest.json', manifest)
     with pytest.raises(RuntimeError, match='runtime check failed'):
         runtime.probe(directory)

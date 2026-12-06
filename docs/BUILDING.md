@@ -162,7 +162,7 @@ build and does not update the published installation.
 
 `build_windows.py` is retained as the release recipe. It requires the local
 CPython 3.13.18 runtime under `runtime/windows-python-3.13.18-20261110/`, with
-OpenSSL 3.5.9 and SQLite 3.54.1, a verified patched rclone backend and a validated
+OpenSSL 3.5.10 and SQLite 3.54.1, a verified patched rclone backend and a validated
 CPython/OpenSSL 4.x adapter under `runtime/ssl4-adapter`.
 The application selects the latest stable OpenSSL 4.x by default and retains the
 latest supported OpenSSL 3.5 LTS release as its fallback. Those binary inputs are not
@@ -200,7 +200,7 @@ The tag must match the version in `pyproject.toml` (for example, `v0.133.0`).
 The workflow builds the pinned, patched rclone backend, runs release-focused
 tests and source smoke checks, and builds the Ubuntu and Debian packages. The
 maintained Windows builder requires the separately validated OpenSSL 4.x adapter,
-OpenSSL 3.5.9 base runtime, and SQLite 3.54.1. Build and smoke-check that package locally with
+OpenSSL 3.5.10 base runtime, and SQLite 3.54.1. Build and smoke-check that package locally with
 `build_windows.py`, then prepare its ZIP with `scripts/package_windows_release.py`.
 Attach the Windows ZIP and its `SHA256SUMS.txt` to the draft release before
 publishing. The workflow validates that asset and attaches the Ubuntu and Debian
@@ -216,7 +216,7 @@ Debian assets to an existing release by enabling `publish_assets`.
 The workflow's Windows job runs release checks but its hosted development
 package is not the published Windows artifact. Publish the Windows ZIP from the
 maintained builder so it includes the current OpenSSL 4.x default and OpenSSL
-3.5.9 fallback runtime.
+3.5.10 fallback runtime.
 It does not claim to sign or notarize Windows, macOS or Linux releases.
 Code-signing identities and the required non-Windows build hosts remain separate
 prerequisites.

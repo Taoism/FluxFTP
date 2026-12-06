@@ -51,7 +51,7 @@ if (-not (Test-Path -LiteralPath $runtime)) {
     finally { $zip.Dispose() }
 
     $runtimeInfo = & (Join-Path $staging 'python.exe') -c "import sqlite3,ssl,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}|{sqlite3.sqlite_version}|{ssl.OPENSSL_VERSION}')"
-    if ($runtimeInfo.Trim() -notmatch '^3\.13\.18\|3\.54\.1\|OpenSSL 3\.5\.9 ') {
+    if ($runtimeInfo.Trim() -notmatch '^3\.13\.18\|3\.54\.1\|OpenSSL 3\.5\.10 ') {
         throw "Unexpected local Python runtime: $runtimeInfo"
     }
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $runtime) | Out-Null
@@ -60,7 +60,7 @@ if (-not (Test-Path -LiteralPath $runtime)) {
 
 $python = Join-Path $runtime 'python.exe'
 $runtimeCheck = & $python -c "import sqlite3,ssl,sys; print(f'{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}|{sqlite3.sqlite_version}|{ssl.OPENSSL_VERSION}')"
-if ($LASTEXITCODE -ne 0 -or $runtimeCheck.Trim() -notmatch '^3\.13\.18\|3\.54\.1\|OpenSSL 3\.5\.9 ') {
+if ($LASTEXITCODE -ne 0 -or $runtimeCheck.Trim() -notmatch '^3\.13\.18\|3\.54\.1\|OpenSSL 3\.5\.10 ') {
     throw "Local CPython runtime check failed: $runtimeCheck"
 }
 

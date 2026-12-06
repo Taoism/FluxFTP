@@ -42,8 +42,10 @@ remaining companion requirements are combined here as well.
   Linux runtime artifacts and validate their TLS/startup workflows in release
   candidates before replacing the exclusion. The published 0.148.0 packages
   are unchanged.
-  Then update both bundled OpenSSL branches when fixed vendor releases appear
-  and complete per-file Linux native-library version/provenance mapping. See
+  OpenSSL 3.5.10 and 4.1.1 became available on 2026-12-01. The Windows source
+  runtime and adapter are updated; focused TLS probes and a packaged Windows
+  smoke check pass. Publish the coordinated 0.150.0 release with both runtimes.
+  Complete per-file Linux native-library version/provenance mapping. See
   `docs/SECURITY_AUDIT.md`.
 
 ### Platform builds and release

@@ -176,7 +176,7 @@ def icon_for(key, ink, disabled, icon_set='Theme matched'):
     width = '2.8' if icon_set == 'Bold' else '2'
     dark_background = QColor(ink).lightness() >= 128
     for mode, color in ((QIcon.Mode.Normal, ink), (QIcon.Mode.Disabled, disabled)):
-        windows = icon_set in ('Windows', 'Classic color') and mode == QIcon.Mode.Normal
+        windows = icon_set in ('Windows', 'Classic color', 'Classic colorful') and mode == QIcon.Mode.Normal
         if icon_set == 'Light (for dark theme)':
             color = '#e2e5e9' if mode == QIcon.Mode.Normal else '#8b9199'
         elif icon_set == 'Dark (for light theme)':
@@ -219,7 +219,7 @@ def toolbar_button_style(window):
 
 
 def toolbar_icon_set(window):
-    return window.preferences.value('Display/icon_set', 'Windows', type=str)
+    return window.preferences.value('Display/icon_set', 'Classic colorful', type=str)
 
 
 def apply_mode_icon(pane):

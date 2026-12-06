@@ -1,6 +1,6 @@
 # Security audit
 
-Last reviewed: 2026-11-21
+Last reviewed: 2026-12-05
 
 This review began with the published FluxFTP 0.147.4 Windows, Ubuntu and Debian
 packages. FluxFTP 0.148.0 has since replaced them; its packages were checked
@@ -20,7 +20,7 @@ native libraries bundled from the Ubuntu build environment.
 | setuptools | 84.0.0 in Windows build tools | GHSA-xmj3-9gf7-h52w affects versions before 84.1.0 on Windows when installing a crafted legacy wheel. | Pinned to 84.2.1; pip-audit reports no known vulnerabilities in the pinned Python requirements after the update. |
 | rclone | 1.75.1-fluxftp.2 | GHSA-m97j-7x65-wh93 affects the Swift provider shipped by FluxFTP: redirects could forward credentials to another host or downgrade HTTPS to HTTP. GHSA-w33h-3qgq-8mv8 also affected stable self-update through 1.75.1. | Rebuilt as 1.76.0-fluxftp.3 from upstream commit `e982ff36668f5130d94b4f70409babb3d964df42`, retaining and adapting FluxFTP's OAuth/OneDrive patch. The release fixes both advisories. |
 | Go standard library | 1.26.10 build toolchain | GO-2026-6859 affected `net/http` through Go 1.26.10 and could crash an HTTP/1 server handling oversized request bodies concurrently. | Rebuilt the backend with Go 1.26.11. `govulncheck ./...` then reported no reachable vulnerabilities. |
-| OpenSSL 3.x / 4.x | 3.5.9 / 4.1.0 in the published Windows package | OpenSSL lists fixes for eight Low-severity advisories in 3.5.10 / 4.1.1, but those releases were not yet available on 2026-11-20: CVE-2026-107493, CVE-2026-124709, CVE-2026-88822, CVE-2026-95691, CVE-2026-35190, CVE-2026-88823, CVE-2026-95692 and CVE-2026-107496. | Keep the latest published versions pending upstream security releases. Source review found no direct FluxFTP calls to the affected PEM stack, CMS, QUIC, AES-GCM-SIV or Suite B server APIs. The shared TLS library remains bundled, so this is not marked fixed; upgrade both runtime branches promptly when vendor releases are available, then rerun TLS and updater coverage. |
+| OpenSSL 3.x / 4.x | 3.5.10 / 4.1.1 in the v0.150.0 Windows candidate | OpenSSL 3.5.10 and 4.1.1 became available on 2026-12-01 as security patch releases. The 3.5.10 notes list fixes for CVE-2026-35190, CVE-2026-84785, CVE-2026-84786, CVE-2026-88822, CVE-2026-88823, CVE-2026-95691, CVE-2026-95692, CVE-2026-107493, CVE-2026-107494, CVE-2026-107496, CVE-2026-120666, CVE-2026-121482 and CVE-2026-124709. | The v0.150.0 Windows candidate carries both updated branches. Focused TLS probes and packaged startup passed. Source review found no direct FluxFTP calls to the affected PEM stack, CMS, QUIC, AES-GCM-SIV or Suite B server APIs. The shared TLS library remains bundled; verify all three release artifacts and their checksums before publication. |
 | SQLite | 3.54.1 in 0.148.0 Windows, Ubuntu and Debian | The 0.147.4 Linux tarball and Debian package contained Ubuntu SQLite 3.45.1-1ubuntu2.9, which Canonical marks affected by CVE-2026-119371, CVE-2026-119372 and CVE-2026-119373. | FluxFTP 0.147.5 replaced those packages. Windows uses the official SQLite 3.54.1 x64 DLL after verifying archive SHA3-256 `c2d09c8babb9399277055c057c97a53f1ffd7c5f11d0c1f2118ffdfa39f2daa4`. Linux release builds compile 3.54.1 from the official autoconf archive, record source and library hashes in `sqlite-provenance.json`, and package the library under `_internal`. Ubuntu and Debian builds and smoke checks passed. |
 | ICU | Not shipped in the published Windows package | The build staging tree can contain ICU DLLs, but `scripts/package_windows_release.py` removes `icu.dll` and `icuuc.dll` before creating the public archive. The installed 0.147.5 package also contains neither file. | No shipped ICU DLL finding for 0.147.5. Keep checking the final staged package after packaging changes. |
 | Qt optional modules | Qt 6.11.3 | The 0.147.4 Linux tarball and Debian package included unused duplicate Qt PDF and VirtualKeyboard libraries. QML/Quick libraries also ship although FluxFTP source does not import QML/Quick. | FluxFTP 0.148.0 prunes the nested and root-level PDF/VirtualKeyboard copies in Linux packages. In an isolated copy of the 0.148.0 Windows package, removing QtQml, QtQmlMeta, QtQmlModels, QtQmlWorkerScript, QtQuick and QtNetwork DLLs/bindings plus Qt Network plugins preserved packaged `--smoke-test` and `--f6-smoke-test` (exit 0). This is focused Windows evidence only; validate the packager changes in full release candidates. QtNetwork import failure is caught by PySide6's Windows initializer; QtTest remains needed by the hidden F6 smoke hook. |
@@ -75,9 +75,13 @@ native libraries bundled from the Ubuntu build environment.
   VirtualKeyboard copies; the 0.147.5 release replaces them with patched packages.
 - OpenSSL advisories are no longer deferred: source review found no direct
   FluxFTP calls to the affected APIs, but shared TLS libraries remain bundled.
-  Upgrade the Python and Qt TLS runtime branches when OpenSSL publishes fixed
-  releases. Continue validating the Qt Network mitigation/backport in release
-  candidates and mapping bundled Linux native libraries to exact versions.
+  OpenSSL 3.5.10 and 4.1.1 were published on 2026-12-01. The source Windows
+  runtime and adapter now carry these versions and their focused Python TLS
+  probes and packaged startup, credential-vault, and F6 smoke checks pass for
+  the v0.150.0 Windows candidate. The published Windows package remains on
+  3.5.9 and 4.1.0 until the coordinated release is published. Continue validating
+  the Qt Network mitigation/backport in release candidates and mapping bundled
+  Linux native libraries to exact versions.
 - The Linux SQLite 3.54.1 source build passed against extracted copies of both
   published 0.148.0 package formats. Source hash verification, runtime version, disabled
   FTS3/FTS5 compile options, library hash/provenance agreement, and packaged

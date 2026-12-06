@@ -22,10 +22,19 @@ Windows-only automation as a complete release.
 - Verify every checksum against its exact artifact.
 - Confirm the release asset list contains all three packages and all checksums.
 
+## v0.150.0 candidate preflight (2026-12-05)
+
+The release-focused Windows batch passed 78 tests with 2 environment-dependent
+skips. The maintained Windows package was built with OpenSSL 4.1.1 as default
+and 3.5.10 as fallback; packaged startup, credential-vault, and F6 smoke checks
+returned exit code 0. The focused icon, display, and toolbar visibility batch
+passed 46 tests with 2 skips. The release assets and checksums still need to be
+verified after the tagged GitHub workflow completes.
+
 The GitHub workflow builds the Ubuntu archive and Debian `.deb` from the same
 release tag, runs their packaged checks, and attaches those packages and their
 checksums. The maintained Windows builder requires separately validated OpenSSL
-4.x and 3.5.9 runtime files. Build and smoke-check the Windows package locally,
+4.x and 3.5.10 runtime files. Build and smoke-check the Windows package locally,
 then attach its ZIP and `SHA256SUMS.txt` to the draft release before publishing.
 The release workflow verifies the attached Windows checksum and package tests.
 

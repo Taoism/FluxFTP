@@ -1,4 +1,4 @@
-"""Build Windows packages using local Python 3.13.18 / OpenSSL 3.5.9 and the OpenSSL 4.x adapter.
+"""Build Windows packages using local Python 3.13.18 / OpenSSL 3.5.10 and the OpenSSL 4.x adapter.
 
 Run with the maintained x64 builder environment. Use --test-build to replace the
 reusable dist/FluxFTP-Test package after a successful build.
@@ -129,7 +129,7 @@ def main():
         raise SystemExit(f"Wrong packaged Qt OpenSSL: {qt_bundled}")
     if hashlib.sha256((staged / '_internal' / 'cloud_tools' / 'rclone.exe').read_bytes()).hexdigest() != cloud_hash:
         raise SystemExit('Packaged cloud backend checksum mismatch.')
-    if not bundled.startswith("OpenSSL 3.5.9 "):
+    if not bundled.startswith("OpenSSL 3.5.10 "):
         raise SystemExit(f"Wrong packaged OpenSSL: {bundled}")
     (staged / "runtime-version.json").write_text(json.dumps({
         "fluxftp": __version__, "python": platform.python_version(),

@@ -131,7 +131,7 @@ def add_controls(form, window):
     form.addRow(button)
     label = QLabel('OpenSSL 4.x is the default. OpenSSL 3.5.x remains available as the supported 3.x line.\n'
                    'Checks run daily in the background. Verified updates activate on the next launch; '
-                   'active transfers are not interrupted. A failed startup falls back to bundled OpenSSL 3.5.9.\n'
+                   'active transfers are not interrupted. A failed startup falls back to bundled OpenSSL 3.5.10.\n'
                    'This setting controls FTP/FTPS. SFTP and cloud providers use their own libraries.'
                    if updater else 'OpenSSL updates are available in the packaged Windows application.')
     label.setWordWrap(True)

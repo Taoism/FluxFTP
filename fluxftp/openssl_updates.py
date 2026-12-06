@@ -10,7 +10,7 @@ import time
 import urllib.request
 from _sha1 import sha1
 
-from .openssl_runtime import (DLLS, BASE_VERSION, OPENSSL3_LINE, version, sha256, read_json,
+from .openssl_runtime import (DLLS, SOURCE_DLLS, BASE_VERSION, OPENSSL3_LINE, version, sha256, read_json,
                               write_json, validate_pair, probe)
 
 API = 'https://api.github.com/repos/python/cpython-bin-deps'
@@ -91,7 +91,7 @@ def stage(location, release, commit):
             directory = Path(temporary)
             hashes, blobs = {}, {}
             for name in DLLS:
-                path = 'amd64/' + name
+                path = 'amd64/' + SOURCE_DLLS[name]
                 entry = entries[path]
                 if entry['type'] != 'blob' or entry.get('mode') not in ('100644', '100755'):
                     raise ValueError('Invalid runtime blob')
