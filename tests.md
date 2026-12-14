@@ -1703,3 +1703,13 @@ installation preserved at `D:\Program Files\FluxFTP-backup-0.148.0`.
   findings and 8 clang-tidy findings (1,120 compile errors); MSVC reported 16
   findings with 84 files failing to compile, so those analyzer results are
   incomplete.
+- FluxFTP 0.150.1 was published from tag `v0.150.1`. Candidate workflow
+  `49364227725` and final release workflow `49366590358` passed the Windows,
+  Ubuntu, Debian, and asset-publishing jobs. The published Windows archive
+  matched SHA-256
+  `62870fbfa4d6d28294adfb03d6cddbe34d6c223c7386e6bae59a00aaf5b856e9`; its
+  embedded manifest reports version 0.150.1 and source commit
+  `16f1cb57642e5962cf403c9a787f604bbbfb1a0b`. The published package's startup
+  and credential-vault smoke checks passed after download. It is installed at
+  `D:\Program Files\FluxFTP`, with v0.150.0 preserved at
+  `D:\Program Files\FluxFTP-backup-0.150.0`.
