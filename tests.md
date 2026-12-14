@@ -1688,3 +1688,18 @@ installation preserved at `D:\Program Files\FluxFTP-backup-0.148.0`.
 - Published GitHub release `v0.150.0` from commit `910326ab64c223ab193cb2807052ec16567ce736`. Actions run `47623599703` passed all four jobs: Windows, Ubuntu, Debian, and release asset publishing.
 - Windows ZIP SHA-256: `50b0b1a5dc9f2ba03d49632eaae10862edd3096edcf0d99dbb4d7ea620075fae`. Its local archive matched the digest on the published release asset and the published `SHA256SUMS.txt` content. Ubuntu archive SHA-256: `7316505fed5bacfc2bb82e525d71028cc89c6fa1865c0f0c19ff41c280d4216e`; Debian installer SHA-256: `2a0fcbcea032cecdd14f4d01ef64b40e1b36c689db0eb32640bc41af7caf7ebb`. Their published checksum-file contents matched GitHub's release-asset digests and the corresponding binary asset digests. The release CDN did not permit local download of the Linux/Debian binaries, so those were validated from the successful CI jobs and GitHub asset/checksum digests.
 - Installed v0.150.0 at `D:\Program Files\FluxFTP`; preserved v0.149.0 at `D:\Program Files\FluxFTP-backup-0.149.0`. The installed executable's `--smoke-test` exited 0 and its runtime manifest reports OpenSSL 4.1.1 default / 3.5.10 fallback. Python printed a temp cleanup warning because `trade.DB` remained open while removing the smoke directory; the app exited 0.
+
+## Skipped-only folder transfer regression — 2026-12-14
+
+- Focused transfer batch passed in both the working copy and release checkout:
+  `tests/test_skip_rules.py`,
+  `tests/test_misc.py::test_empty_folders_and_same_parent`, and
+  `tests/test_complete_markers.py` (16 passed in the release checkout). Added local and FTP
+  upload/download regressions confirming that recursively skipped-only trees do
+  not leave newly created destination directories.
+- SonarQube quality gate passed on the canonical release checkout: 0 open
+  issues, 0 new issues, and 0 hotspots to review. The changed Python files were
+  analyzed successfully. Supplemental C/C++ analyzers reported 20 cppcheck
+  findings and 8 clang-tidy findings (1,120 compile errors); MSVC reported 16
+  findings with 84 files failing to compile, so those analyzer results are
+  incomplete.

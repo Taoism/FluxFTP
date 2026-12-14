@@ -132,9 +132,11 @@ def transfer_tree(source, destination, src, dst, is_dir, cancel, progress, resum
             skipped(src, reason)
         return False
     kept = []
+    skipped_child = False
     for entry in entries:
         reason = options.skip_reason(entry.name, entry.is_dir, automatic=True)
         if reason:
+            skipped_child = True
             if entry.is_dir and skipped_directories is not None:
                 skipped_directories.add(posixpath.join(src, entry.name) if source else str(Path(src) / entry.name))
             if skipped:
@@ -170,6 +172,7 @@ def transfer_tree(source, destination, src, dst, is_dir, cancel, progress, resum
     if len(compared) != len(set(compared)):
         raise ValueError("Filename conversion would overwrite another file in this folder.")
     planned_before = len(planned) if planned is not None else 0
+    transferred_child = False
     for e, target_name in zip(entries, converted_names):
         safe_name(e.name)
         safe_name(target_name)
@@ -177,10 +180,21 @@ def transfer_tree(source, destination, src, dst, is_dir, cancel, progress, resum
             raise ValueError(f"Symbolic links are not transferred: {e.name}")
         s = posixpath.join(src, e.name) if source else str(Path(src) / e.name)
         d = posixpath.join(dst, target_name) if destination else str(Path(dst) / target_name)
-        transfer_tree(source, destination, s, d, e.is_dir, cancel, progress, resume, depth + 1, options, skipped, renamed, planned, e.size, skipped_directories, conflict, notice, file_started)
-    if created and options.no_empty_dirs and (planned is None or len(planned) == planned_before):
+        child_transferred = transfer_tree(source, destination, s, d, e.is_dir, cancel, progress, resume, depth + 1, options, skipped, renamed, planned, e.size, skipped_directories, conflict, notice, file_started)
+        skipped_child = skipped_child or not child_transferred
+        transferred_child = child_transferred or transferred_child
+    removed_empty = False
+    if created and skipped_child and not transferred_child:
+        if destination:
+            if not destination.list(dst):
+                destination.remove(dst, is_dir=True)
+                removed_empty = True
+        elif not any(Path(dst).iterdir()):
+            Path(dst).rmdir()
+            removed_empty = True
+    if created and not removed_empty and options.no_empty_dirs and (planned is None or len(planned) == planned_before):
         if destination:
             if not destination.list(dst): destination.remove(dst, is_dir=True)
         elif not any(Path(dst).iterdir()):
             Path(dst).rmdir()
-    return True
+    return transferred_child or not (created and skipped_child)

@@ -62,6 +62,20 @@ def test_skip_selected_root_preserves_destination(tmp_path):
     assert skipped == [(str(source), 'Skip List mask')]
 
 
+def test_recursive_skip_does_not_leave_empty_destination_subtrees(tmp_path):
+    source = tmp_path / 'source'
+    (source / 'nested').mkdir(parents=True)
+    (source / 'nested' / 'only.log').write_bytes(b'ignored')
+    target = tmp_path / 'target'
+    options = TransferOptions(skip_enabled=True)
+    skipped = []
+
+    assert transfer_tree(None, None, str(source), str(target), True, Event(), lambda *_: None,
+                         options=options, skipped=lambda *item: skipped.append(item)) is False
+    assert not target.exists()
+    assert len(skipped) == 1
+
+
 @pytest.mark.parametrize('upload', [True, False])
 def test_ftp_recursive_skip(servers, tmp_path, upload):
     root, site = servers(False)
@@ -80,6 +94,21 @@ def test_ftp_recursive_skip(servers, tmp_path, upload):
     target = root / 'target' if upload else tmp_path / 'target'
     assert {p.name for p in target.iterdir()} == {'keep.bin'}
     assert len(skipped) == 3
+
+
+@pytest.mark.parametrize('upload', [True, False])
+def test_ftp_recursive_all_skipped_does_not_create_target(servers, tmp_path, upload):
+    root, site = servers(False)
+    folder = tmp_path / 'source' if upload else root / 'source'
+    (folder / 'nested').mkdir(parents=True)
+    (folder / 'nested' / 'only.log').write_bytes(b'ignored')
+    options = TransferOptions(skip_enabled=True)
+    with Connection(site, 'password', transfer_options=options) as connection:
+        result = transfer_tree(None if upload else connection, connection if upload else None,
+                               str(folder) if upload else '/source', '/target' if upload else str(tmp_path / 'target'),
+                               True, Event(), lambda *_: None, options=options)
+    assert result is False
+    assert not (root / 'target' if upload else tmp_path / 'target').exists()
 
 
 def test_skip_list_ui_and_import_transaction(tmp_path, monkeypatch):

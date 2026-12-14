@@ -90,6 +90,10 @@ remaining companion requirements are combined here as well.
 
 ### Desktop features
 
+- [x] Avoid leaving empty destination folders when skip rules remove every
+  file from a recursively transferred subtree. Cleanup is limited to newly
+  created folders; pre-existing destination directories are preserved.
+
 - [ ] Add an opt-in local web interface so FluxFTP can be opened in a browser
   at `http://localhost:<port>`. Reuse the desktop app's authenticated session
   and transfer engine, keep the service bound to loopback by default, and provide
